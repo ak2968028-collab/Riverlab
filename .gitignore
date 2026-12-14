@@ -1,0 +1,68 @@
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.Python
+venv/
+.venv/
+env/
+ENV/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Node.js / Frontend
+node_modules/
+.next/
+out/
+dist/
+build/
+.npm/
+.turbo/
+.vercel/
+
+# Logs
+*.log
+logs/
+
+# IDE and editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Database and backups
+*.sqlite3
+*.db
+*.bak
+*.dump
+
+# Docker
+.docker/
+
+# Temporary files
+tmp/
+temp/
+.cache/
+fast_backend/media

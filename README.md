@@ -7,17 +7,13 @@ An interactive 3D River Scenario Visualizer inspired by Carbon Lab 3D, built on 
 - `frontend/` — Next.js 16 + React 19 3-pane workbench with interactive 3D HTML5 Canvas scene (`RiverLabScene`), WGS84 shapefile locator map (`RiverGeoPreview`), longitudinal DO Sag & BOD curve (`RiverProfileStrip`), scenario chips, and restoration sliders (`Dockerfile`).
 - `database/` — PostGIS initialization SQL (`init-databases.sql`).
 - `geoserver/` — GeoServer SLD styling (`river_india.sld`).
-- `docker-compose.yml` — `fast_backend`, `frontend`, `database` (PostGIS 17), `geoserver`, and `cloudflared` (optional `tunnel` profile).
+- `docker-compose.yml` — `cloudflared`, `fast_backend`, `frontend`, `database` (PostGIS 17), and `geoserver`.
 
 ## Quick Start (Docker + Cloudflared)
 ```bash
-# Start core stack (frontend :3001, fast_backend :8001, database :5435, geoserver :8081)
-docker compose up -d --build
-./fast_backend/start.sh
-
-# Or with Cloudflare Tunnel (after setting CLOUDFLARE_TUNNEL_TOKEN in .env):
 cp .env.example .env
-docker compose --profile tunnel up -d --build
+# Set CLOUDFLARE_TUNNEL_TOKEN in .env, then run:
+docker compose up -d --build
 ./fast_backend/start.sh
 ```
 

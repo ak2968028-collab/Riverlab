@@ -11,9 +11,6 @@ cp .env.example .env
 
 docker compose up -d --build
 ./fast_backend/start.sh
-# With Cloudflare Tunnel enabled (after setting CLOUDFLARE_TUNNEL_TOKEN in .env):
-docker compose --profile tunnel up -d --build
-./fast_backend/start.sh
 
 2. WITHOUT DOCKER (LOCAL DEV)
 ------------------------------------------------------------

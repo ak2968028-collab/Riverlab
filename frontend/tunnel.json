@@ -1,4 +1,4 @@
 {
-  "API_URL": "http://127.0.0.1:8001",
-  "GEOSERVER_URL": "http://127.0.0.1:8081"
+  "API_URL": "https://riverlab-api.slcrdss.in",
+  "GEOSERVER_URL": "https://riverlab-api.slcrdss.in"
 }

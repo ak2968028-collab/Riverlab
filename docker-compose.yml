@@ -6,18 +6,16 @@ x-postgres-env: &postgres-env
 services:
   cloudflared:
     image: cloudflare/cloudflared:latest
-    profiles: ["tunnel"]
-    # Named Cloudflare Tunnel. Set CLOUDFLARE_TUNNEL_TOKEN in ./.env, route your
-    # public hostname to http://frontend:3000, and run:
-    #   docker compose --profile tunnel up -d
     command: tunnel --no-autoupdate run
     environment:
-      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?set CLOUDFLARE_TUNNEL_TOKEN in .env}
     depends_on:
-      frontend:
-        condition: service_started
       fast_backend:
         condition: service_healthy
+      geoserver:
+        condition: service_healthy
+      frontend:
+        condition: service_started
     restart: unless-stopped
 
   fast_backend:

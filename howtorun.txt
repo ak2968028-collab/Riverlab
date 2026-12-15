@@ -1,0 +1,34 @@
+============================================================
+HOW TO RUN — RIVER LAB 3D
+============================================================
+
+1. WITH DOCKER + CLOUDFLARED
+------------------------------------------------------------
+cp .env.example .env
+# Edit .env and set CLOUDFLARE_TUNNEL_TOKEN=<your_token>
+# In Cloudflare Zero Trust -> Tunnels -> Public Hostname:
+#   Point your hostname to http://frontend:3000 (River Lab 3D UI + /api proxy)
+
+docker compose up -d --build
+./fast_backend/start.sh
+# With Cloudflare Tunnel enabled (after setting CLOUDFLARE_TUNNEL_TOKEN in .env):
+docker compose --profile tunnel up -d --build
+./fast_backend/start.sh
+
+2. WITHOUT DOCKER (LOCAL DEV)
+------------------------------------------------------------
+# Terminal 1 — FastAPI backend (port 8001)
+cd fast_backend
+uvicorn app.main:app --reload --port 8001
+
+# Terminal 2 — Next.js frontend (port 3001, proxies /api -> 8001)
+cd frontend
+npm install
+npm run dev -- --port 3001
+
+3. SERVICE URLs
+------------------------------------------------------------
+River Lab 3D UI    : http://localhost:3001
+FastAPI Docs       : http://localhost:8001/docs
+GeoServer          : http://localhost:8081/geoserver
+PostgreSQL/PostGIS : localhost:5435 (db/user: riverlab)

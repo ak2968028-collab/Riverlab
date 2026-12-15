@@ -33,6 +33,7 @@ node_modules/
 out/
 dist/
 build/
+*.tsbuildinfo
 .npm/
 .turbo/
 .vercel/
@@ -65,4 +66,4 @@ desktop.ini
 tmp/
 temp/
 .cache/
-fast_backend/media
+fast_backend/media/

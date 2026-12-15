@@ -1,0 +1,109 @@
+x-postgres-env: &postgres-env
+  POSTGRES_DB: ${POSTGRES_DB:-riverlab}
+  POSTGRES_USER: ${POSTGRES_USER:-riverlab}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-riverlab}
+
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    profiles: ["tunnel"]
+    # Named Cloudflare Tunnel. Set CLOUDFLARE_TUNNEL_TOKEN in ./.env, route your
+    # public hostname to http://frontend:3000, and run:
+    #   docker compose --profile tunnel up -d
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on:
+      frontend:
+        condition: service_started
+      fast_backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  fast_backend:
+    build:
+      context: ./fast_backend
+    image: riverlab-fast-backend
+    environment:
+      <<: *postgres-env
+      POSTGRES_HOST: database
+      POSTGRES_PORT: 5432
+      API_PORT: 8001
+      GEOSERVER_URL: http://geoserver:8080/geoserver
+      GEOSERVER_USERNAME: ${GEOSERVER_ADMIN_USER:-admin}
+      GEOSERVER_PASSWORD: ${GEOSERVER_ADMIN_PASSWORD:-geoserver}
+    volumes:
+      - ./fast_backend:/home/app
+    ports:
+      - "${API_PORT:-8001}:8001"
+    depends_on:
+      database:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/api/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        API_URL: ${FRONTEND_API_URL:-http://fast_backend:8001}
+        GEOSERVER_URL: ${FRONTEND_GEOSERVER_URL:-http://geoserver:8080}
+    image: riverlab-frontend
+    environment:
+      API_URL: ${FRONTEND_API_URL:-http://fast_backend:8001}
+      GEOSERVER_URL: ${FRONTEND_GEOSERVER_URL:-http://geoserver:8080}
+    ports:
+      - "${WEB_PORT:-3001}:3000"
+    depends_on:
+      fast_backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  database:
+    image: postgis/postgis:17-3.5-alpine
+    environment:
+      <<: *postgres-env
+    ports:
+      - "${DB_PORT:-5435}:5432"
+    volumes:
+      - riverlab_pgdata:/var/lib/postgresql/data
+      - ./database/init-databases.sql:/docker-entrypoint-initdb.d/zz-init-databases.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 120s
+    restart: unless-stopped
+
+  geoserver:
+    image: kartoza/geoserver:3.0.0
+    environment:
+      GEOSERVER_ADMIN_USER: ${GEOSERVER_ADMIN_USER:-admin}
+      GEOSERVER_ADMIN_PASSWORD: ${GEOSERVER_ADMIN_PASSWORD:-geoserver}
+      SAMPLE_DATA: "false"
+    ports:
+      - "${GEOSERVER_PORT:-8081}:8080"
+    volumes:
+      - riverlab_geoserver:/opt/geoserver/data_dir
+      - ./geoserver:/opt/geoserver/styles:ro
+      - ./fast_backend/media:/opt/geoserver/media:ro
+    depends_on:
+      database:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8080/geoserver/web/ -o /dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+    restart: unless-stopped
+
+volumes:
+  riverlab_pgdata:
+  riverlab_geoserver:

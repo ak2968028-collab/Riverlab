@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import RiverGeoPreview from "@/components/RiverGeoPreview";
+import RiverLoader from "@/components/RiverLoader";
 import RiverProfileStrip from "@/components/RiverProfileStrip";
 import RiverRestorationPanel from "@/components/RiverRestorationPanel";
 import type { GeoLayerItem, RasterGridData, RasterMode } from "@/components/RiverSatelliteMap";
@@ -41,7 +42,7 @@ const RiverSatelliteMap = dynamic(() => import("@/components/RiverSatelliteMap")
   ssr: false,
   loading: () => (
     <div className="sat-map-loading">
-      <span>Loading Satellite Map &amp; GeoServer Raster Engine…</span>
+      <RiverLoader label="Loading satellite map & river layers…" sublabel="Please wait…" />
     </div>
   ),
 });
@@ -60,6 +61,7 @@ export default function RiverLabPage() {
   const [selectedCode, setSelectedCode] = useState<number>(26130); // Varuna default
   const [reach, setReach] = useState<RiverReach>(FALLBACK_REACHES[0]);
   const [loadingRiver, setLoadingRiver] = useState<boolean>(false);
+  const [searchingRivers, setSearchingRivers] = useState<boolean>(false);
   const [apiStatus, setApiStatus] = useState<"connecting" | "live" | "fallback">("connecting");
 
   // GeoServer layers & Raster state
@@ -104,13 +106,17 @@ export default function RiverLabPage() {
     if (searchQuery.trim()) params.set("q", searchQuery.trim());
     params.set("limit", "100");
 
+    setSearchingRivers(true);
     fetch(`/api/rivers/search?${params.toString()}`)
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((data) => {
         if (!alive) return;
         setSearchList(data.items ?? []);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (alive) setSearchingRivers(false);
+      });
     return () => {
       alive = false;
     };
@@ -611,6 +617,8 @@ export default function RiverLabPage() {
               wmsLayers={wmsLayers}
               publishedGeoLayer={publishedGeoLayer}
               publishingRaster={publishingRaster}
+              loadingRiver={loadingRiver || apiStatus === "connecting"}
+              searchingRivers={searchingRivers}
               onPublishToGeoServer={publishToGeoServer}
             />
           </div>

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import { Layers, Maximize2, Radio, UploadCloud } from "lucide-react";
+import RiverLoader from "@/components/RiverLoader";
 import type { RiverReach, RiverSimulationResult } from "@/lib/riverModel";
 
 export type RasterMode = "wqi" | "flood" | "nutrients";
@@ -37,6 +38,8 @@ interface Props {
   wmsLayers: GeoLayerItem[];
   publishedGeoLayer: string | null;
   publishingRaster: boolean;
+  loadingRiver: boolean;
+  searchingRivers: boolean;
   onPublishToGeoServer: () => void;
 }
 
@@ -140,6 +143,8 @@ export default function RiverSatelliteMap({
   wmsLayers,
   publishedGeoLayer,
   publishingRaster,
+  loadingRiver,
+  searchingRivers,
   onPublishToGeoServer,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -463,6 +468,22 @@ export default function RiverSatelliteMap({
           </div>
         </div>
       </div>
+
+      {(loadingRiver || rasterLoading || publishingRaster || searchingRivers) && (
+        <RiverLoader
+          overlay
+          label={
+            publishingRaster
+              ? `Publishing ${reach.riverName} GeoTIFF to GeoServer…`
+              : loadingRiver
+                ? `Loading ${reach.riverName} channel & geometry…`
+                : searchingRivers
+                  ? "Searching river network…"
+                  : `Updating ${reach.riverName} scenario raster…`
+          }
+          sublabel="Please wait…"
+        />
+      )}
     </div>
   );
 }
